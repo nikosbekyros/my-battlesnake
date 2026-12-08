@@ -20,10 +20,10 @@ function info() {
 
   return {
     apiversion: "1",
-    author: "BattleSnake Gang",       // TODO: Your Battlesnake Username
-    color: "#920e0e", // TODO: Choose color
-    head: "default",  // TODO: Choose head
-    tail: "default",  // TODO: Choose tail
+    author: "BattleSnake Gang",
+    color: "#920e0e",
+    head: "dragon",
+    tail: "dragon",
   };
 }
 
@@ -67,8 +67,24 @@ function move(gameState) {
   }
 
   // TODO: Step 1 - Prevent your Battlesnake from moving out of bounds
-  // boardWidth = gameState.board.width;
-  // boardHeight = gameState.board.height;
+  const boardWidth = gameState.board.width;
+  const boardHeight = gameState.board.height;
+
+  if (myHead.x === 0) {
+    isMoveSafe.left = false;
+  }
+
+  if (myHead.x === boardWidth - 1) {
+    isMoveSafe.right = false;
+  }
+
+  if (myHead.y === 0) {
+    isMoveSafe.down = false;
+  }
+
+  if (myHead.y === boardHeight - 1) {
+    isMoveSafe.up = false;
+  }
 
   // TODO: Step 2 - Prevent your Battlesnake from colliding with itself
   // myBody = gameState.you.body;
