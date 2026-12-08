@@ -86,8 +86,28 @@ function move(gameState) {
     isMoveSafe.up = false;
   }
 
-  // TODO: Step 2 - Prevent your Battlesnake from colliding with itself
-  // myBody = gameState.you.body;
+// Step 2 - Prevent self-collisions
+const myBody = gameState.you.body.slice(0, -1);
+
+const nextPositions = {
+  up: { x: myHead.x, y: myHead.y + 1 },
+  down: { x: myHead.x, y: myHead.y - 1 },
+  left: { x: myHead.x - 1, y: myHead.y },
+  right: { x: myHead.x + 1, y: myHead.y },
+};
+
+for (const direction of Object.keys(nextPositions)) {
+  const nextPosition = nextPositions[direction];
+
+  for (const bodyPart of myBody) {
+    if (
+      nextPosition.x === bodyPart.x &&
+      nextPosition.y === bodyPart.y
+    ) {
+      isMoveSafe[direction] = false;
+    }
+  }
+}
 
   // TODO: Step 3 - Prevent your Battlesnake from colliding with other Battlesnakes
   // opponents = gameState.board.snakes;
