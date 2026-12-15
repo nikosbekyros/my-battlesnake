@@ -16,6 +16,8 @@ will be documented in this file.
 - CHANGELOG file.
 - Manhattan distance calculation for food selection.
 - Closest food targeting using safe movement directions.
+- Head-to-head collision risk detection.
+- Length-based avoidance of dangerous opponent movements.
 
 ### Changed
 

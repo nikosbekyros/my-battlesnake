@@ -91,41 +91,20 @@ function move(gameState) {
     isMoveSafe.up = false;
   }
 
-// Step 2 - Prevent self-collisions
-const myBody = gameState.you.body.slice(0, -1);
+  // Step 2 - Prevent self-collisions
+  const myBody = gameState.you.body.slice(0, -1);
 
-const nextPositions = {
-  up: { x: myHead.x, y: myHead.y + 1 },
-  down: { x: myHead.x, y: myHead.y - 1 },
-  left: { x: myHead.x - 1, y: myHead.y },
-  right: { x: myHead.x + 1, y: myHead.y },
-};
-
-for (const direction of Object.keys(nextPositions)) {
-  const nextPosition = nextPositions[direction];
-
-  for (const bodyPart of myBody) {
-    if (
-      nextPosition.x === bodyPart.x &&
-      nextPosition.y === bodyPart.y
-    ) {
-      isMoveSafe[direction] = false;
-    }
-  }
-}
-
-  // Step 3 - Prevent collisions with other Battlesnakes
-const opponents = gameState.board.snakes.filter(
-  (snake) => snake.id !== gameState.you.id
-);
-
-for (const opponent of opponents) {
-  const opponentBody = opponent.body.slice(0, -1);
+  const nextPositions = {
+    up: { x: myHead.x, y: myHead.y + 1 },
+    down: { x: myHead.x, y: myHead.y - 1 },
+    left: { x: myHead.x - 1, y: myHead.y },
+    right: { x: myHead.x + 1, y: myHead.y },
+  };
 
   for (const direction of Object.keys(nextPositions)) {
     const nextPosition = nextPositions[direction];
 
-    for (const bodyPart of opponentBody) {
+    for (const bodyPart of myBody) {
       if (
         nextPosition.x === bodyPart.x &&
         nextPosition.y === bodyPart.y
@@ -134,7 +113,58 @@ for (const opponent of opponents) {
       }
     }
   }
-}
+
+  // Step 3 - Prevent collisions with other Battlesnakes
+  const opponents = gameState.board.snakes.filter(
+    (snake) => snake.id !== gameState.you.id
+  );
+
+  for (const opponent of opponents) {
+    const opponentBody = opponent.body.slice(0, -1);
+
+    for (const direction of Object.keys(nextPositions)) {
+      const nextPosition = nextPositions[direction];
+
+      for (const bodyPart of opponentBody) {
+        if (
+          nextPosition.x === bodyPart.x &&
+          nextPosition.y === bodyPart.y
+        ) {
+          isMoveSafe[direction] = false;
+        }
+      }
+    }
+  }
+
+  // Iteration 2 - Prevent dangerous head-to-head collisions
+  const myLength = gameState.you.length;
+
+  for (const opponent of opponents) {
+    if (opponent.length >= myLength) {
+      const opponentHead = opponent.body[0];
+
+      const opponentNextPositions = [
+        { x: opponentHead.x, y: opponentHead.y + 1 },
+        { x: opponentHead.x, y: opponentHead.y - 1 },
+        { x: opponentHead.x - 1, y: opponentHead.y },
+        { x: opponentHead.x + 1, y: opponentHead.y },
+      ];
+
+      for (const direction of Object.keys(nextPositions)) {
+        const nextPosition = nextPositions[direction];
+
+        for (const enemyPosition of opponentNextPositions) {
+          if (
+            nextPosition.x === enemyPosition.x &&
+            nextPosition.y === enemyPosition.y
+          ) {
+            isMoveSafe[direction] = false;
+          }
+        }
+      }
+    }
+  }
+
   // Are there any safe moves left?
   const safeMoves = Object.keys(isMoveSafe).filter(key => isMoveSafe[key]);
   if (safeMoves.length == 0) {
