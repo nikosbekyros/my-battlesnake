@@ -5,6 +5,8 @@ will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
 
 - Initial Battlesnake JavaScript project.
@@ -26,6 +28,7 @@ will be documented in this file.
 - ESLint integration with Prettier.
 - SonarJS, Unicorn and ESLint Comments plugins.
 - npm scripts for linting and automatically fixing code.
+- Prepared the first stable major release of BattleSnake Gang.
 
 ### Changed
 
@@ -41,3 +44,4 @@ will be documented in this file.
 - Resolved SonarJS dependency compatibility issues.
 - Removed unused function parameters.
 - Resolved remaining ESLint errors and warnings.
+- Updated eslint-plugin-sonarjs to version 4.2.3 to resolve dependency security vulnerabilities.
