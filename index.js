@@ -10,7 +10,7 @@
 // To get you started we've included code to prevent your Battlesnake from moving backwards.
 // For more info see docs.battlesnake.com
 
-import runServer from './server.js';
+import runServer from "./server.js";
 
 // info is called when you create your Battlesnake on play.battlesnake.com
 // and controls your Battlesnake's appearance
@@ -46,28 +46,28 @@ function manhattanDistance(a, b) {
 }
 
 function move(gameState) {
-
   let isMoveSafe = {
     up: true,
     down: true,
     left: true,
-    right: true
+    right: true,
   };
 
   // We've included code to prevent your Battlesnake from moving backwards
   const myHead = gameState.you.body[0];
   const myNeck = gameState.you.body[1];
 
-  if (myNeck.x < myHead.x) {        // Neck is left of head, don't move left
+  if (myNeck.x < myHead.x) {
+    // Neck is left of head, don't move left
     isMoveSafe.left = false;
-
-  } else if (myNeck.x > myHead.x) { // Neck is right of head, don't move right
+  } else if (myNeck.x > myHead.x) {
+    // Neck is right of head, don't move right
     isMoveSafe.right = false;
-
-  } else if (myNeck.y < myHead.y) { // Neck is below head, don't move down
+  } else if (myNeck.y < myHead.y) {
+    // Neck is below head, don't move down
     isMoveSafe.down = false;
-
-  } else if (myNeck.y > myHead.y) { // Neck is above head, don't move up
+  } else if (myNeck.y > myHead.y) {
+    // Neck is above head, don't move up
     isMoveSafe.up = false;
   }
 
@@ -105,10 +105,7 @@ function move(gameState) {
     const nextPosition = nextPositions[direction];
 
     for (const bodyPart of myBody) {
-      if (
-        nextPosition.x === bodyPart.x &&
-        nextPosition.y === bodyPart.y
-      ) {
+      if (nextPosition.x === bodyPart.x && nextPosition.y === bodyPart.y) {
         isMoveSafe[direction] = false;
       }
     }
@@ -116,7 +113,7 @@ function move(gameState) {
 
   // Step 3 - Prevent collisions with other Battlesnakes
   const opponents = gameState.board.snakes.filter(
-    (snake) => snake.id !== gameState.you.id
+    (snake) => snake.id !== gameState.you.id,
   );
 
   for (const opponent of opponents) {
@@ -126,10 +123,7 @@ function move(gameState) {
       const nextPosition = nextPositions[direction];
 
       for (const bodyPart of opponentBody) {
-        if (
-          nextPosition.x === bodyPart.x &&
-          nextPosition.y === bodyPart.y
-        ) {
+        if (nextPosition.x === bodyPart.x && nextPosition.y === bodyPart.y) {
           isMoveSafe[direction] = false;
         }
       }
@@ -166,7 +160,7 @@ function move(gameState) {
   }
 
   // Are there any safe moves left?
-  const safeMoves = Object.keys(isMoveSafe).filter(key => isMoveSafe[key]);
+  const safeMoves = Object.keys(isMoveSafe).filter((key) => isMoveSafe[key]);
   if (safeMoves.length == 0) {
     console.log(`MOVE ${gameState.turn}: No safe moves detected! Moving down`);
     return { move: "down" };
@@ -205,7 +199,7 @@ function move(gameState) {
     }
   }
 
-  console.log(`MOVE ${gameState.turn}: ${nextMove}`)
+  console.log(`MOVE ${gameState.turn}: ${nextMove}`);
   return { move: nextMove };
 }
 
@@ -213,5 +207,5 @@ runServer({
   info: info,
   start: start,
   move: move,
-  end: end
+  end: end,
 });

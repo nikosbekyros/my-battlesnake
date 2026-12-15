@@ -19,6 +19,9 @@ will be documented in this file.
 - Head-to-head collision risk detection.
 - Length-based avoidance of dangerous opponent movements.
 - EditorConfig configuration for consistent formatting across development environments.
+- Prettier configuration for automatic code formatting.
+- Default Prettier formatting options.
+- npm scripts for formatting and checking the codebase.
 
 ### Changed
 
