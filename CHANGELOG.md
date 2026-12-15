@@ -22,6 +22,10 @@ will be documented in this file.
 - Prettier configuration for automatic code formatting.
 - Default Prettier formatting options.
 - npm scripts for formatting and checking the codebase.
+- ESLint configuration for JavaScript code quality.
+- ESLint integration with Prettier.
+- SonarJS, Unicorn and ESLint Comments plugins.
+- npm scripts for linting and automatically fixing code.
 
 ### Changed
 
@@ -32,3 +36,4 @@ will be documented in this file.
 
 - Prevented avoidable collisions with board boundaries.
 - Prevented avoidable collisions with snake bodies.
+- Resolved SonarJS dependency compatibility issues.
