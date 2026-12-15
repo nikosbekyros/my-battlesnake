@@ -28,12 +28,12 @@ function info() {
 }
 
 // start is called when your Battlesnake begins a game
-function start(gameState) {
+function start() {
   console.log("GAME START");
 }
 
 // end is called when your Battlesnake finishes a game
-function end(gameState) {
+function end() {
   console.log("GAME OVER\n");
 }
 
@@ -45,41 +45,39 @@ function manhattanDistance(a, b) {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-function move(gameState) {
-  let isMoveSafe = {
-    up: true,
-    down: true,
-    left: true,
-    right: true,
+function getNextPositions(head) {
+  return {
+    up: { x: head.x, y: head.y + 1 },
+    down: { x: head.x, y: head.y - 1 },
+    left: { x: head.x - 1, y: head.y },
+    right: { x: head.x + 1, y: head.y },
   };
+}
 
-  // We've included code to prevent your Battlesnake from moving backwards
-  const myHead = gameState.you.body[0];
-  const myNeck = gameState.you.body[1];
+function samePosition(a, b) {
+  return a.x === b.x && a.y === b.y;
+}
 
+// Prevent backwards movement
+function preventBackwards(isMoveSafe, myHead, myNeck) {
   if (myNeck.x < myHead.x) {
-    // Neck is left of head, don't move left
     isMoveSafe.left = false;
   } else if (myNeck.x > myHead.x) {
-    // Neck is right of head, don't move right
     isMoveSafe.right = false;
   } else if (myNeck.y < myHead.y) {
-    // Neck is below head, don't move down
     isMoveSafe.down = false;
   } else if (myNeck.y > myHead.y) {
-    // Neck is above head, don't move up
     isMoveSafe.up = false;
   }
+}
 
-  // TODO: Step 1 - Prevent your Battlesnake from moving out of bounds
-  const boardWidth = gameState.board.width;
-  const boardHeight = gameState.board.height;
-
+// Step 1 - Prevent wall collisions
+function avoidWalls(isMoveSafe, myHead, board) {
   if (myHead.x === 0) {
     isMoveSafe.left = false;
   }
 
-  if (myHead.x === boardWidth - 1) {
+  if (myHead.x === board.width - 1) {
     isMoveSafe.right = false;
   }
 
@@ -87,88 +85,49 @@ function move(gameState) {
     isMoveSafe.down = false;
   }
 
-  if (myHead.y === boardHeight - 1) {
+  if (myHead.y === board.height - 1) {
     isMoveSafe.up = false;
   }
+}
 
-  // Step 2 - Prevent self-collisions
-  const myBody = gameState.you.body.slice(0, -1);
-
-  const nextPositions = {
-    up: { x: myHead.x, y: myHead.y + 1 },
-    down: { x: myHead.x, y: myHead.y - 1 },
-    left: { x: myHead.x - 1, y: myHead.y },
-    right: { x: myHead.x + 1, y: myHead.y },
-  };
-
-  for (const direction of Object.keys(nextPositions)) {
-    const nextPosition = nextPositions[direction];
-
-    for (const bodyPart of myBody) {
-      if (nextPosition.x === bodyPart.x && nextPosition.y === bodyPart.y) {
-        isMoveSafe[direction] = false;
-      }
+// Block movements into occupied or dangerous positions
+function blockOccupiedMoves(isMoveSafe, nextPositions, occupiedPositions) {
+  for (const [direction, position] of Object.entries(nextPositions)) {
+    if (occupiedPositions.some((part) => samePosition(position, part))) {
+      isMoveSafe[direction] = false;
     }
   }
+}
 
-  // Step 3 - Prevent collisions with other Battlesnakes
-  const opponents = gameState.board.snakes.filter(
-    (snake) => snake.id !== gameState.you.id,
-  );
+// Step 2 - Prevent self-collisions
+function avoidSelf(isMoveSafe, nextPositions, body) {
+  blockOccupiedMoves(isMoveSafe, nextPositions, body.slice(0, -1));
+}
 
+// Step 3 - Prevent collisions with other Battlesnakes
+function avoidOpponents(isMoveSafe, nextPositions, opponents) {
   for (const opponent of opponents) {
-    const opponentBody = opponent.body.slice(0, -1);
-
-    for (const direction of Object.keys(nextPositions)) {
-      const nextPosition = nextPositions[direction];
-
-      for (const bodyPart of opponentBody) {
-        if (nextPosition.x === bodyPart.x && nextPosition.y === bodyPart.y) {
-          isMoveSafe[direction] = false;
-        }
-      }
-    }
+    blockOccupiedMoves(isMoveSafe, nextPositions, opponent.body.slice(0, -1));
   }
+}
 
-  // Iteration 2 - Prevent dangerous head-to-head collisions
-  const myLength = gameState.you.length;
-
+// Prevent dangerous head-to-head collisions
+function avoidHeadToHead(isMoveSafe, nextPositions, opponents, myLength) {
   for (const opponent of opponents) {
     if (opponent.length >= myLength) {
       const opponentHead = opponent.body[0];
 
-      const opponentNextPositions = [
-        { x: opponentHead.x, y: opponentHead.y + 1 },
-        { x: opponentHead.x, y: opponentHead.y - 1 },
-        { x: opponentHead.x - 1, y: opponentHead.y },
-        { x: opponentHead.x + 1, y: opponentHead.y },
-      ];
+      const opponentNextPositions = Object.values(
+        getNextPositions(opponentHead),
+      );
 
-      for (const direction of Object.keys(nextPositions)) {
-        const nextPosition = nextPositions[direction];
-
-        for (const enemyPosition of opponentNextPositions) {
-          if (
-            nextPosition.x === enemyPosition.x &&
-            nextPosition.y === enemyPosition.y
-          ) {
-            isMoveSafe[direction] = false;
-          }
-        }
-      }
+      blockOccupiedMoves(isMoveSafe, nextPositions, opponentNextPositions);
     }
   }
+}
 
-  // Are there any safe moves left?
-  const safeMoves = Object.keys(isMoveSafe).filter((key) => isMoveSafe[key]);
-  if (safeMoves.length == 0) {
-    console.log(`MOVE ${gameState.turn}: No safe moves detected! Moving down`);
-    return { move: "down" };
-  }
-
-  // Step 4 - Find and move towards the closest food
-  const food = gameState.board.food;
-
+// Step 4 - Find the closest food
+function findClosestFood(myHead, food) {
   let closestFood = null;
   let minDistance = Infinity;
 
@@ -181,23 +140,68 @@ function move(gameState) {
     }
   }
 
-  // Choose a random safe move as a fallback
+  return closestFood;
+}
+
+// Select the best safe movement direction
+function chooseNextMove(safeMoves, nextPositions, closestFood) {
   let nextMove = safeMoves[Math.floor(Math.random() * safeMoves.length)];
 
-  // Choose the safe move that gets us closest to the food
-  if (closestFood !== null) {
-    let bestDistance = Infinity;
+  if (closestFood === null) {
+    return nextMove;
+  }
 
-    for (const direction of safeMoves) {
-      const nextPosition = nextPositions[direction];
-      const distance = manhattanDistance(nextPosition, closestFood);
+  let bestDistance = Infinity;
 
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        nextMove = direction;
-      }
+  for (const direction of safeMoves) {
+    const distance = manhattanDistance(nextPositions[direction], closestFood);
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      nextMove = direction;
     }
   }
+
+  return nextMove;
+}
+
+// Main movement function
+function move(gameState) {
+  const isMoveSafe = {
+    up: true,
+    down: true,
+    left: true,
+    right: true,
+  };
+
+  const myHead = gameState.you.body[0];
+  const myNeck = gameState.you.body[1];
+  const nextPositions = getNextPositions(myHead);
+
+  const opponents = gameState.board.snakes.filter(
+    (snake) => snake.id !== gameState.you.id,
+  );
+
+  preventBackwards(isMoveSafe, myHead, myNeck);
+
+  avoidWalls(isMoveSafe, myHead, gameState.board);
+
+  avoidSelf(isMoveSafe, nextPositions, gameState.you.body);
+
+  avoidOpponents(isMoveSafe, nextPositions, opponents);
+
+  avoidHeadToHead(isMoveSafe, nextPositions, opponents, gameState.you.length);
+
+  const safeMoves = Object.keys(isMoveSafe).filter((key) => isMoveSafe[key]);
+
+  if (safeMoves.length === 0) {
+    console.log(`MOVE ${gameState.turn}: No safe moves detected! Moving down`);
+    return { move: "down" };
+  }
+
+  const closestFood = findClosestFood(myHead, gameState.board.food);
+
+  const nextMove = chooseNextMove(safeMoves, nextPositions, closestFood);
 
   console.log(`MOVE ${gameState.turn}: ${nextMove}`);
   return { move: nextMove };

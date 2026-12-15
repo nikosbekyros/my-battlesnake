@@ -31,9 +31,13 @@ will be documented in this file.
 
 - Improved snake movement by excluding unsafe directions.
 - Updated project dependencies.
+- Refactored the movement algorithm into reusable helper functions.
+- Reduced cognitive complexity and eliminated duplicated collision avoidance logic.
 
 ### Fixed
 
 - Prevented avoidable collisions with board boundaries.
 - Prevented avoidable collisions with snake bodies.
 - Resolved SonarJS dependency compatibility issues.
+- Removed unused function parameters.
+- Resolved remaining ESLint errors and warnings.
