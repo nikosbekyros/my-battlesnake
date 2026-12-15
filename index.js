@@ -40,6 +40,11 @@ function end(gameState) {
 // move is called on every turn and returns your next move
 // Valid moves are "up", "down", "left", or "right"
 // See https://docs.battlesnake.com/api/example-move for available data
+
+function manhattanDistance(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+
 function move(gameState) {
 
   let isMoveSafe = {
@@ -137,11 +142,38 @@ for (const opponent of opponents) {
     return { move: "down" };
   }
 
-  // Choose a random move from the safe moves
-  const nextMove = safeMoves[Math.floor(Math.random() * safeMoves.length)];
+  // Step 4 - Find and move towards the closest food
+  const food = gameState.board.food;
 
-  // TODO: Step 4 - Move towards food instead of random, to regain health and survive longer
-  // food = gameState.board.food;
+  let closestFood = null;
+  let minDistance = Infinity;
+
+  for (const foodItem of food) {
+    const distance = manhattanDistance(myHead, foodItem);
+
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestFood = foodItem;
+    }
+  }
+
+  // Choose a random safe move as a fallback
+  let nextMove = safeMoves[Math.floor(Math.random() * safeMoves.length)];
+
+  // Choose the safe move that gets us closest to the food
+  if (closestFood !== null) {
+    let bestDistance = Infinity;
+
+    for (const direction of safeMoves) {
+      const nextPosition = nextPositions[direction];
+      const distance = manhattanDistance(nextPosition, closestFood);
+
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        nextMove = direction;
+      }
+    }
+  }
 
   console.log(`MOVE ${gameState.turn}: ${nextMove}`)
   return { move: nextMove };
