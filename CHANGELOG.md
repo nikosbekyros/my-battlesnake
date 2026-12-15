@@ -18,6 +18,7 @@ will be documented in this file.
 - Closest food targeting using safe movement directions.
 - Head-to-head collision risk detection.
 - Length-based avoidance of dangerous opponent movements.
+- EditorConfig configuration for consistent formatting across development environments.
 
 ### Changed
 
